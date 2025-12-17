@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, minimum-scale=1, maximum-scale=1">
+    <title>Balatro</title>
+
+    <!-- Load custom style sheet -->
+    <style>
+    * {
+        box-sizing: border-box;
+    }
+
+    h1 {
+        font-family: arial;
+        color: rgb( 11, 86, 117 );
+    }
+
+    body {
+        background-repeat: no-repeat;
+        font-family: arial;
+        margin: 0;
+        padding: none;
+        background-color: rgb( 154, 205, 237 );
+        color: rgb( 28, 78, 104 );
+    }
+
+    footer {
+        font-family: arial;
+        font-size: 12px;
+        padding-left: 10px;
+        position:absolute;
+        bottom: 0;
+        width: 100%;
+    }
+
+    /* Links */
+    a {
+        text-decoration: none;
+    }
+    a:link {
+        color: rgb( 233, 73, 154 );
+    }
+    a:visited {
+        color: rgb( 110, 30, 71 );
+    }
+    a:hover {
+        color: rgb( 252, 207, 230 );
+    }
+
+    /* the canvas *must not* have any border or padding, or mouse coords will be wrong */
+    #canvas {
+        padding-right: 0;
+        display: block;
+        border: 0px none;
+        visibility: hidden;
+    }
+</style>
+  </head>
+  <body>
+    <center>
+      <div>
+        <h1>Balatro</h1>
+        <canvas id="loadingCanvas" oncontextmenu="event.preventDefault()" width="800" height="600"></canvas>
+        <canvas id="canvas" oncontextmenu="event.preventDefault()"></canvas>
+      </div>
+    </center>
+
+    <script type='text/javascript'>
+      function goFullScreen(){
+            var canvas = document.getElementById("canvas");
+            if(canvas.requestFullScreen)
+                canvas.requestFullScreen();
+            else if(canvas.webkitRequestFullScreen)
+                canvas.webkitRequestFullScreen();
+            else if(canvas.mozRequestFullScreen)
+                canvas.mozRequestFullScreen();
+      }
+      function FullScreenHook(){
+        var canvas = document.getElementById("canvas");
+        canvas.width = window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth;
+        canvas.height = window.innerHeight || document.documentElement.clientHeight || document.body.clientHeight;
+      }
+      var loadingContext = document.getElementById('loadingCanvas').getContext('2d');
+      function drawLoadingText(text) {
+        var canvas = loadingContext.canvas;
+
+        loadingContext.fillStyle = "rgb(142, 195, 227)";
+        loadingContext.fillRect(0, 0, canvas.scrollWidth, canvas.scrollHeight);
+
+        loadingContext.font = '2em arial';
+        loadingContext.textAlign = 'center'
+        loadingContext.fillStyle = "rgb( 11, 86, 117 )";
+        loadingContext.fillText(text, canvas.scrollWidth / 2, canvas.scrollHeight / 2);
+
+        loadingContext.fillText("Powered By Emscripten.", canvas.scrollWidth / 2, canvas.scrollHeight / 4);
+        loadingContext.fillText("Powered By LÖVE.", canvas.scrollWidth / 2, canvas.scrollHeight / 4 * 3);
+      }
+
+      window.onload = function () { window.focus(); };
+      window.onclick = function () { window.focus(); };
+
+      window.addEventListener("keydown", function(e) {
+        // space and arrow keys
+        if([32, 37, 38, 39, 40].indexOf(e.keyCode) > -1) {
+          e.preventDefault();
+        }
+      }, false);
+
+      var Module = {
+        arguments: ["./"],
+        INITIAL_MEMORY: [300000000],
+        printErr: console.error.bind(console),
+        canvas: (function() {
+          var canvas = document.getElementById('canvas');
+
+          // As a default initial behavior, pop up an alert when webgl context is lost. To make your
+          // application robust, you may want to override this behavior before shipping!
+          // See http://www.khronos.org/registry/webgl/specs/latest/1.0/#5.15.2
+          canvas.addEventListener("webglcontextlost", function(e) { alert('WebGL context lost. You will need to reload the page.'); e.preventDefault(); }, false);
+
+          return canvas;
+        })(),
+        setStatus: function(text) {
+          if (text) {
+            drawLoadingText(text);
+          } else if (Module.remainingDependencies === 0) {
+            document.getElementById('loadingCanvas').style.display = 'none';
+            document.getElementById('canvas').style.visibility = 'visible';
+          }
+        },
+        totalDependencies: 0,
+        remainingDependencies: 0,
+        monitorRunDependencies: function(left) {
+          this.remainingDependencies = left;
+          this.totalDependencies = Math.max(this.totalDependencies, left);
+          Module.setStatus(left ? 'Preparing... (' + (this.totalDependencies-left) + '/' + this.totalDependencies + ')' : 'All downloads complete.');
+        }
+      };
+      Module.setStatus('Downloading...');
+      window.onerror = function(event) {
+        // TODO: do not warn on ok events like simulating an infinite loop or exitStatus
+        Module.setStatus('Exception thrown, see JavaScript console');
+        Module.setStatus = function(text) {
+          if (text) Module.printErr('[post-exception status] ' + text);
+        };
+      };
+
+      var applicationLoad = function(e) {
+        Love(Module);
+      }
+    </script>
+    <script>
+var Module;
+
+if (typeof Module === 'undefined') Module = eval('(function() { try { return Module || {} } catch(e) { return {} } })()');
+
+if (!Module.expectedDataFileDownloads) {
+  Module.expectedDataFileDownloads = 0;
+  Module.finishedDataFileDownloads = 0;
+}
+Module.expectedDataFileDownloads++;
+(function() {
+ var loadPackage = function(metadata) {
+
+  var PACKAGE_PATH;
+  if (typeof window === 'object') {
+    PACKAGE_PATH = window['encodeURIComponent'](window.location.pathname.toString().substring(0, window.location.pathname.toString().lastIndexOf('/')) + '/');
+  } else if (typeof location !== 'undefined') {
+      // worker
+      PACKAGE_PATH = encodeURIComponent(location.pathname.toString().substring(0, location.pathname.toString().lastIndexOf('/')) + '/');
+    } else {
+      throw 'using preloaded data can only be done on a web page or in a web worker';
+    }
+    var PACKAGE_NAME = 'game.data';
+    var REMOTE_PACKAGE_BASE = 'game.data';
+    if (typeof Module['locateFilePackage'] === 'function' && !Module['locateFile']) {
+      Module['locateFile'] = Module['locateFilePackage'];
+      Module.printErr('warning: you defined Module.locateFilePackage, that has been renamed to Module.locateFile (using your locateFilePackage for now)');
+    }
+    var REMOTE_PACKAGE_NAME = typeof Module['locateFile'] === 'function' ?
+    Module['locateFile'](REMOTE_PACKAGE_BASE) :
+    ((Module['filePackagePrefixURL'] || '') + REMOTE_PACKAGE_BASE);
+
+    var REMOTE_PACKAGE_SIZE = metadata.remote_package_size;
+    var PACKAGE_UUID = metadata.package_uuid;
+
+    function fetchRemotePackage(packageName, packageSize, callback, errback) {
+      var xhr = new XMLHttpRequest();
+      xhr.open('GET', packageName, true);
+      xhr.responseType = 'arraybuffer';
+      xhr.onprogress = function(event) {
+        var url = packageName;
+        var size = packageSize;
+        if (event.total) size = event.total;
+        if (event.loaded) {
+          if (!xhr.addedTotal) {
+            xhr.addedTotal = true;
+            if (!Module.dataFileDownloads) Module.dataFileDownloads = {};
+            Module.dataFileDownloads[url] = {
+              loaded: event.loaded,
+              total: size
+            };
+          } else {
+            Module.dataFileDownloads[url].loaded = event.loaded;
+          }
+          var total = 0;
+          var loaded = 0;
+          var num = 0;
+          for (var download in Module.dataFileDownloads) {
+            var data = Module.dataFileDownloads[download];
+            total += data.total;
+            loaded += data.loaded;
+            num++;
+          }
+          total = Math.ceil(total * Module.expectedDataFileDownloads/num);
+          if (Module['setStatus']) Module['setStatus']('Downloading data... (' + loaded + '/' + total + ')');
+        } else if (!Module.dataFileDownloads) {
+          if (Module['setStatus']) Module['setStatus']('Downloading data...');
+        }
+      };
+      xhr.onerror = function(event) {
+        throw new Error("NetworkError for: " + packageName);
+      }
+      xhr.onload = function(event) {
+        if (xhr.status == 200 || xhr.status == 304 || xhr.status == 206 || (xhr.status == 0 && xhr.response)) { // file URLs can return 0
+          var packageData = xhr.response;
+          callback(packageData);
+        } else {
+          throw new Error(xhr.statusText + " : " + xhr.responseURL);
+        }
+      };
+      xhr.send(null);
+    };
+
+    function handleError(error) {
+      console.error('package error:', error);
+    };
+
+    function runWithFS() {
+
+      function assert(check, msg) {
+        if (!check) throw msg + new Error().stack;
+      }
+      Module['FS_createPath']('/', 'engine', true, true);
+      Module['FS_createPath']('/', 'functions', true, true);
+      Module['FS_createPath']('/', 'localization', true, true);
+      Module['FS_createPath']('/', 'resources', true, true);
+      Module['FS_createPath']('/resources', 'fonts', true, true);
+      Module['FS_createPath']('/resources', 'shaders', true, true);
+      Module['FS_createPath']('/resources', 'sounds', true, true);
+      Module['FS_createPath']('/resources', 'textures', true, true);
+      Module['FS_createPath']('/resources/textures', '1x', true, true);
+      Module['FS_createPath']('/resources/textures/1x', 'collabs', true, true);
+      Module['FS_createPath']('/resources/textures', '2x', true, true);
+      Module['FS_createPath']('/resources/textures/2x', 'collabs', true, true);
+
+      function DataRequest(start, end, crunched, audio) {
+        this.start = start;
+        this.end = end;
+        this.crunched = crunched;
+        this.audio = audio;
+      }
+      DataRequest.prototype = {
+        requests: {},
+        open: function(mode, name) {
+          this.name = name;
+          this.requests[name] = this;
+          Module['addRunDependency']('fp ' + this.name);
+        },
+        send: function() {},
+        onload: function() {
+          var byteArray = this.byteArray.subarray(this.start, this.end);
+
+          this.finish(byteArray);
+
+        },
+        finish: function(byteArray) {
+          var that = this;
+
+        Module['FS_createDataFile'](this.name, null, byteArray, true, true, true); // canOwn this data in the filesystem, it is a slide into the heap that will never change
+        Module['removeRunDependency']('fp ' + that.name);
+
+        this.requests[this.name] = null;
+      }
+    };
+
+    var files = metadata.files;
+    for (i = 0; i < files.length; ++i) {
+      new DataRequest(files[i].start, files[i].end, files[i].crunched, files[i].audio).open('GET', files[i].filename);
+    }
+
+
+    var indexedDB = window.indexedDB || window.mozIndexedDB || window.webkitIndexedDB || window.msIndexedDB;
+    var IDB_RO = "readonly";
+    var IDB_RW = "readwrite";
+    var DB_NAME = "EM_PRELOAD_CACHE";
+    var DB_VERSION = 1;
+    var METADATA_STORE_NAME = 'METADATA';
+    var PACKAGE_STORE_NAME = 'PACKAGES';
+    function openDatabase(callback, errback) {
+      try {
+        var openRequest = indexedDB.open(DB_NAME, DB_VERSION);
+      } catch (e) {
+        return errback(e);
+      }
+      openRequest.onupgradeneeded = function(event) {
+        var db = event.target.result;
+
+        if(db.objectStoreNames.contains(PACKAGE_STORE_NAME)) {
+          db.deleteObjectStore(PACKAGE_STORE_NAME);
+        }
+        var packages = db.createObjectStore(PACKAGE_STORE_NAME);
+
+        if(db.objectStoreNames.contains(METADATA_STORE_NAME)) {
+          db.deleteObjectStore(METADATA_STORE_NAME);
+        }
+        var metadata = db.createObjectStore(METADATA_STORE_NAME);
+      };
+      openRequest.onsuccess = function(event) {
+        var db = event.target.result;
+        callback(db);
+      };
+      openRequest.onerror = function(error) {
+        errback(error);
+      };
+    };
+
+    /* Check if there's a cached package, and if so whether it's the latest available */
+    function checkCachedPackage(db, packageName, callback, errback) {
+      var transaction = db.transaction([METADATA_STORE_NAME], IDB_RO);
+      var metadata = transaction.objectStore(METADATA_STORE_NAME);
+
+      var getRequest = metadata.get("metadata/" + packageName);
+      getRequest.onsuccess = function(event) {
+        var result = event.target.result;
+        if (!result) {
+          return callback(false);
+        } else {
+          return callback(PACKAGE_UUID === result.uuid);
+        }
+      };
+      getRequest.onerror = function(error) {
+        errback(error);
+      };
+    };
+
+    function fetchCachedPackage(db, packageName, callback, errback) {
+      var transaction = db.transaction([PACKAGE_STORE_NAME], IDB_RO);
+      var packages = transaction.objectStore(PACKAGE_STORE_NAME);
+
+      var getRequest = packages.get("package/" + packageName);
+      getRequest.onsuccess = function(event) {
+        var result = event.target.result;
+        callback(result);
+      };
+      getRequest.onerror = function(error) {
+        errback(error);
+      };
+    };
+
+    function cacheRemotePackage(db, packageName, packageData, packageMeta, callback, errback) {
+      var transaction_packages = db.transaction([PACKAGE_STORE_NAME], IDB_RW);
+      var packages = transaction_packages.objectStore(PACKAGE_STORE_NAME);
+
+      var putPackageRequest = packages.put(packageData, "package/" + packageName);
+      putPackageRequest.onsuccess = function(event) {
+        var transaction_metadata = db.transaction([METADATA_STORE_NAME], IDB_RW);
+        var metadata = transaction_metadata.objectStore(METADATA_STORE_NAME);
+        var putMetadataRequest = metadata.put(packageMeta, "metadata/" + packageName);
+        putMetadataRequest.onsuccess = function(event) {
+          callback(packageData);
+        };
+        putMetadataRequest.onerror = function(error) {
+          errback(error);
+        };
+      };
+      putPackageRequest.onerror = function(error) {
+        errback(error);
+      };
+    };
+
+    function processPackageData(arrayBuffer) {
+      Module.finishedDataFileDownloads++;
+      assert(arrayBuffer, 'Loading data file failed.');
+      assert(arrayBuffer instanceof ArrayBuffer, 'bad input to processPackageData');
+      var byteArray = new Uint8Array(arrayBuffer);
+      var curr;
+
+        // copy the entire loaded file into a spot in the heap. Files will refer to slices in that. They cannot be freed though
+        // (we may be allocating before malloc is ready, during startup).
+        if (Module['SPLIT_MEMORY']) Module.printErr('warning: you should run the file packager with --no-heap-copy when SPLIT_MEMORY is used, otherwise copying into the heap may fail due to the splitting');
+        var ptr = Module['getMemory'](byteArray.length);
+        Module['HEAPU8'].set(byteArray, ptr);
+        DataRequest.prototype.byteArray = Module['HEAPU8'].subarray(ptr, ptr+byteArray.length);
+
+        var files = metadata.files;
+        for (i = 0; i < files.length; ++i) {
+          DataRequest.prototype.requests[files[i].filename].onload();
+        }
+        Module['removeRunDependency']('datafile_game.data');
+
+      };
+      Module['addRunDependency']('datafile_game.data');
+
+      if (!Module.preloadResults) Module.preloadResults = {};
+
+      function preloadFallback(error) {
+        console.error(error);
+        console.error('falling back to default preload behavior');
+        fetchRemotePackage(REMOTE_PACKAGE_NAME, REMOTE_PACKAGE_SIZE, processPackageData, handleError);
+      };
+
+      openDatabase(
+        function(db) {
+          checkCachedPackage(db, PACKAGE_PATH + PACKAGE_NAME,
+            function(useCached) {
+              Module.preloadResults[PACKAGE_NAME] = {fromCache: useCached};
+              if (useCached) {
+                console.info('loading ' + PACKAGE_NAME + ' from cache');
+                fetchCachedPackage(db, PACKAGE_PATH + PACKAGE_NAME, processPackageData, preloadFallback);
+              } else {
+                console.info('loading ' + PACKAGE_NAME + ' from remote');
+                fetchRemotePackage(REMOTE_PACKAGE_NAME, REMOTE_PACKAGE_SIZE,
+                  function(packageData) {
+                    cacheRemotePackage(db, PACKAGE_PATH + PACKAGE_NAME, packageData, {uuid:PACKAGE_UUID}, processPackageData,
+                      function(error) {
+                        console.error(error);
+                        processPackageData(packageData);
+                      });
+                  }
+                  , preloadFallback);
+              }
+            }
+            , preloadFallback);
+        }
+        , preloadFallback);
+
+      if (Module['setStatus']) Module['setStatus']('Downloading...');
+
+    }
+    if (Module['calledRun']) {
+      runWithFS();
+    } else {
+      if (!Module['preRun']) Module['preRun'] = [];
+      Module["preRun"].push(runWithFS); // FS is not initialized yet, wait for it
+    }
+
+  }
+  loadPackage({"package_uuid":"67f57d28-d52c-4861-ae18-5679b9b2e397","remote_package_size":89362109,"files":[{"filename":"/back.lua","crunched":0,"start":0,"end":12555,"audio":false},{"filename":"/blind.lua","crunched":0,"start":12555,"end":40089,"audio":false},{"filename":"/card.lua","crunched":0,"start":40089,"end":282640,"audio":false},{"filename":"/card_character.lua","crunched":0,"start":282640,"end":287998,"audio":false},{"filename":"/cardarea.lua","crunched":0,"start":287998,"end":320080,"audio":false},{"filename":"/challenges.lua","crunched":0,"start":320080,"end":344012,"audio":false},{"filename":"/conf.lua","crunched":0,"start":344012,"end":344222,"audio":false},{"filename":"/engine/animatedsprite.lua","crunched":0,"start":344222,"end":347494,"audio":false},{"filename":"/engine/controller.lua","crunched":0,"start":347494,"end":408148,"audio":false},{"filename":"/engine/event.lua","crunched":0,"start":408148,"end":415182,"audio":false},{"filename":"/engine/http_manager.lua","crunched":0,"start":415182,"end":415852,"audio":false},{"filename":"/engine/moveable.lua","crunched":0,"start":415852,"end":436383,"audio":false},{"filename":"/engine/node.lua","crunched":0,"start":436383,"end":452100,"audio":false},{"filename":"/engine/object.lua","crunched":0,"start":452100,"end":452766,"audio":false},{"filename":"/engine/particles.lua","crunched":0,"start":452766,"end":459361,"audio":false},{"filename":"/engine/profile.lua","crunched":0,"start":459361,"end":463934,"audio":false},{"filename":"/engine/save_manager.lua","crunched":0,"start":463934,"end":467728,"audio":false},{"filename":"/engine/sound_manager.lua","crunched":0,"start":467728,"end":474517,"audio":false},{"filename":"/engine/sprite.lua","crunched":0,"start":474517,"end":482483,"audio":false},{"filename":"/engine/string_packer.lua","crunched":0,"start":482483,"end":485263,"audio":false},{"filename":"/engine/text.lua","crunched":0,"start":485263,"end":500219,"audio":false},{"filename":"/engine/ui.lua","crunched":0,"start":500219,"end":545516,"audio":false},{"filename":"/functions/UI_definitions.lua","crunched":0,"start":545516,"end":895339,"audio":false},{"filename":"/functions/button_callbacks.lua","crunched":0,"start":895339,"end":1012742,"audio":false},{"filename":"/functions/common_events.lua","crunched":0,"start":1012742,"end":1143400,"audio":false},{"filename":"/functions/misc_functions.lua","crunched":0,"start":1143400,"end":1216676,"audio":false},{"filename":"/functions/state_events.lua","crunched":0,"start":1216676,"end":1292638,"audio":false},{"filename":"/functions/test_functions.lua","crunched":0,"start":1292638,"end":1300787,"audio":false},{"filename":"/game.lua","crunched":0,"start":1300787,"end":1537776,"audio":false},{"filename":"/globals.lua","crunched":0,"start":1537776,"end":1553985,"audio":false},{"filename":"/localization/de.lua","crunched":0,"start":1553985,"end":1708666,"audio":false},{"filename":"/localization/en-us.lua","crunched":0,"start":1708666,"end":1855352,"audio":false},{"filename":"/localization/es_419.lua","crunched":0,"start":1855352,"end":2008914,"audio":false},{"filename":"/localization/es_ES.lua","crunched":0,"start":2008914,"end":2162584,"audio":false},{"filename":"/localization/fr.lua","crunched":0,"start":2162584,"end":2320134,"audio":false},{"filename":"/localization/id.lua","crunched":0,"start":2320134,"end":2471791,"audio":false},{"filename":"/localization/it.lua","crunched":0,"start":2471791,"end":2623657,"audio":false},{"filename":"/localization/ja.lua","crunched":0,"start":2623657,"end":2792054,"audio":false},{"filename":"/localization/ko.lua","crunched":0,"start":2792054,"end":2952127,"audio":false},{"filename":"/localization/nl.lua","crunched":0,"start":2952127,"end":3104898,"audio":false},{"filename":"/localization/pl.lua","crunched":0,"start":3104898,"end":3259784,"audio":false},{"filename":"/localization/pt_BR.lua","crunched":0,"start":3259784,"end":3413166,"audio":false},{"filename":"/localization/ru.lua","crunched":0,"start":3413166,"end":3595037,"audio":false},{"filename":"/localization/zh_CN.lua","crunched":0,"start":3595037,"end":3742444,"audio":false},{"filename":"/localization/zh_TW.lua","crunched":0,"start":3742444,"end":3889486,"audio":false},{"filename":"/main.lua","crunched":0,"start":3889486,"end":3902119,"audio":false},{"filename":"/resources/fonts/GoNotoCJKCore.ttf","crunched":0,"start":3902119,"end":22402091,"audio":false},{"filename":"/resources/fonts/GoNotoCurrent-Bold.ttf","crunched":0,"start":22402091,"end":36936135,"audio":false},{"filename":"/resources/fonts/NotoSans-Bold.ttf","crunched":0,"start":36936135,"end":37518739,"audio":false},{"filename":"/resources/fonts/NotoSansJP-Bold.ttf","crunched":0,"start":37518739,"end":43246567,"audio":false},{"filename":"/resources/fonts/NotoSansKR-Bold.ttf","crunched":0,"start":43246567,"end":49437391,"audio":false},{"filename":"/resources/fonts/NotoSansSC-Bold.ttf","crunched":0,"start":49437391,"end":59987507,"audio":false},{"filename":"/resources/fonts/NotoSansTC-Bold.ttf","crunched":0,"start":59987507,"end":67092819,"audio":false},{"filename":"/resources/fonts/m6x11plus.ttf","crunched":0,"start":67092819,"end":67127884,"audio":false},{"filename":"/resources/gamecontrollerdb.txt","crunched":0,"start":67127884,"end":67525708,"audio":false},{"filename":"/resources/shaders/CRT.fs","crunched":0,"start":67525708,"end":67532978,"audio":false},{"filename":"/resources/shaders/background.fs","crunched":0,"start":67532978,"end":67535510,"audio":false},{"filename":"/resources/shaders/booster.fs","crunched":0,"start":67535510,"end":67540833,"audio":false},{"filename":"/resources/shaders/debuff.fs","crunched":0,"start":67540833,"end":67545997,"audio":false},{"filename":"/resources/shaders/dissolve.fs","crunched":0,"start":67545997,"end":67550266,"audio":false},{"filename":"/resources/shaders/flame.fs","crunched":0,"start":67550266,"end":67553115,"audio":false},{"filename":"/resources/shaders/flash.fs","crunched":0,"start":67553115,"end":67554016,"audio":false},{"filename":"/resources/shaders/foil.fs","crunched":0,"start":67554016,"end":67559951,"audio":false},{"filename":"/resources/shaders/gold_seal.fs","crunched":0,"start":67559951,"end":67560752,"audio":false},{"filename":"/resources/shaders/holo.fs","crunched":0,"start":67560752,"end":67566759,"audio":false},{"filename":"/resources/shaders/hologram.fs","crunched":0,"start":67566759,"end":67572536,"audio":false},{"filename":"/resources/shaders/negative.fs","crunched":0,"start":67572536,"end":67577430,"audio":false},{"filename":"/resources/shaders/negative_shine.fs","crunched":0,"start":67577430,"end":67582340,"audio":false},{"filename":"/resources/shaders/played.fs","crunched":0,"start":67582340,"end":67587130,"audio":false},{"filename":"/resources/shaders/polychrome.fs","crunched":0,"start":67587130,"end":67592956,"audio":false},{"filename":"/resources/shaders/skew.fs","crunched":0,"start":67592956,"end":67593627,"audio":false},{"filename":"/resources/shaders/splash.fs","crunched":0,"start":67593627,"end":67596234,"audio":false},{"filename":"/resources/shaders/vortex.fs","crunched":0,"start":67596234,"end":67597045,"audio":false},{"filename":"/resources/shaders/voucher.fs","crunched":0,"start":67597045,"end":67601874,"audio":false},{"filename":"/resources/sounds/ambientFire1.ogg","crunched":0,"start":67601874,"end":68080205,"audio":true},{"filename":"/resources/sounds/ambientFire2.ogg","crunched":0,"start":68080205,"end":68588702,"audio":true},{"filename":"/resources/sounds/ambientFire3.ogg","crunched":0,"start":68588702,"end":69092259,"audio":true},{"filename":"/resources/sounds/ambientOrgan1.ogg","crunched":0,"start":69092259,"end":69473212,"audio":true},{"filename":"/resources/sounds/button.ogg","crunched":0,"start":69473212,"end":69481345,"audio":true},{"filename":"/resources/sounds/cancel.ogg","crunched":0,"start":69481345,"end":69491425,"audio":true},{"filename":"/resources/sounds/card1.ogg","crunched":0,"start":69491425,"end":69505363,"audio":true},{"filename":"/resources/sounds/card3.ogg","crunched":0,"start":69505363,"end":69517235,"audio":true},{"filename":"/resources/sounds/cardFan2.ogg","crunched":0,"start":69517235,"end":69533704,"audio":true},{"filename":"/resources/sounds/cardSlide1.ogg","crunched":0,"start":69533704,"end":69544632,"audio":true},{"filename":"/resources/sounds/cardSlide2.ogg","crunched":0,"start":69544632,"end":69554515,"audio":true},{"filename":"/resources/sounds/chips1.ogg","crunched":0,"start":69554515,"end":69563499,"audio":true},{"filename":"/resources/sounds/chips2.ogg","crunched":0,"start":69563499,"end":69575616,"audio":true},{"filename":"/resources/sounds/coin1.ogg","crunched":0,"start":69575616,"end":69586925,"audio":true},{"filename":"/resources/sounds/coin2.ogg","crunched":0,"start":69586925,"end":69596651,"audio":true},{"filename":"/resources/sounds/coin3.ogg","crunched":0,"start":69596651,"end":69608314,"audio":true},{"filename":"/resources/sounds/coin4.ogg","crunched":0,"start":69608314,"end":69618839,"audio":true},{"filename":"/resources/sounds/coin5.ogg","crunched":0,"start":69618839,"end":69631941,"audio":true},{"filename":"/resources/sounds/coin6.ogg","crunched":0,"start":69631941,"end":69649992,"audio":true},{"filename":"/resources/sounds/coin7.ogg","crunched":0,"start":69649992,"end":69661307,"audio":true},{"filename":"/resources/sounds/crumple1.ogg","crunched":0,"start":69661307,"end":69675491,"audio":true},{"filename":"/resources/sounds/crumple2.ogg","crunched":0,"start":69675491,"end":69689827,"audio":true},{"filename":"/resources/sounds/crumple3.ogg","crunched":0,"start":69689827,"end":69703111,"audio":true},{"filename":"/resources/sounds/crumple4.ogg","crunched":0,"start":69703111,"end":69716243,"audio":true},{"filename":"/resources/sounds/crumple5.ogg","crunched":0,"start":69716243,"end":69730049,"audio":true},{"filename":"/resources/sounds/crumpleLong1.ogg","crunched":0,"start":69730049,"end":69781187,"audio":true},{"filename":"/resources/sounds/crumpleLong2.ogg","crunched":0,"start":69781187,"end":69835929,"audio":true},{"filename":"/resources/sounds/explosion1.ogg","crunched":0,"start":69835929,"end":69884355,"audio":true},{"filename":"/resources/sounds/explosion_buildup1.ogg","crunched":0,"start":69884355,"end":69916206,"audio":true},{"filename":"/resources/sounds/explosion_release1.ogg","crunched":0,"start":69916206,"end":69948204,"audio":true},{"filename":"/resources/sounds/foil1.ogg","crunched":0,"start":69948204,"end":69956970,"audio":true},{"filename":"/resources/sounds/foil2.ogg","crunched":0,"start":69956970,"end":69966512,"audio":true},{"filename":"/resources/sounds/generic1.ogg","crunched":0,"start":69966512,"end":69973647,"audio":true},{"filename":"/resources/sounds/glass1.ogg","crunched":0,"start":69973647,"end":69990601,"audio":true},{"filename":"/resources/sounds/glass2.ogg","crunched":0,"start":69990601,"end":70007398,"audio":true},{"filename":"/resources/sounds/glass3.ogg","crunched":0,"start":70007398,"end":70023970,"audio":true},{"filename":"/resources/sounds/glass4.ogg","crunched":0,"start":70023970,"end":70041474,"audio":true},{"filename":"/resources/sounds/glass5.ogg","crunched":0,"start":70041474,"end":70058609,"audio":true},{"filename":"/resources/sounds/glass6.ogg","crunched":0,"start":70058609,"end":70076654,"audio":true},{"filename":"/resources/sounds/gold_seal.ogg","crunched":0,"start":70076654,"end":70089938,"audio":true},{"filename":"/resources/sounds/gong.ogg","crunched":0,"start":70089938,"end":70108083,"audio":true},{"filename":"/resources/sounds/highlight1.ogg","crunched":0,"start":70108083,"end":70115270,"audio":true},{"filename":"/resources/sounds/highlight2.ogg","crunched":0,"start":70115270,"end":70128654,"audio":true},{"filename":"/resources/sounds/holo1.ogg","crunched":0,"start":70128654,"end":70141209,"audio":true},{"filename":"/resources/sounds/introPad1.ogg","crunched":0,"start":70141209,"end":70475227,"audio":true},{"filename":"/resources/sounds/magic_crumple.ogg","crunched":0,"start":70475227,"end":70561356,"audio":true},{"filename":"/resources/sounds/magic_crumple2.ogg","crunched":0,"start":70561356,"end":70596686,"audio":true},{"filename":"/resources/sounds/magic_crumple3.ogg","crunched":0,"start":70596686,"end":70621116,"audio":true},{"filename":"/resources/sounds/multhit1.ogg","crunched":0,"start":70621116,"end":70633198,"audio":true},{"filename":"/resources/sounds/multhit2.ogg","crunched":0,"start":70633198,"end":70648150,"audio":true},{"filename":"/resources/sounds/music1.ogg","crunched":0,"start":70648150,"end":73586892,"audio":true},{"filename":"/resources/sounds/music2.ogg","crunched":0,"start":73586892,"end":76202161,"audio":true},{"filename":"/resources/sounds/music3.ogg","crunched":0,"start":76202161,"end":78713219,"audio":true},{"filename":"/resources/sounds/music4.ogg","crunched":0,"start":78713219,"end":81521616,"audio":true},{"filename":"/resources/sounds/music5.ogg","crunched":0,"start":81521616,"end":84367444,"audio":true},{"filename":"/resources/sounds/negative.ogg","crunched":0,"start":84367444,"end":84380642,"audio":true},{"filename":"/resources/sounds/other1.ogg","crunched":0,"start":84380642,"end":84392790,"audio":true},{"filename":"/resources/sounds/paper1.ogg","crunched":0,"start":84392790,"end":84398062,"audio":true},{"filename":"/resources/sounds/polychrome1.ogg","crunched":0,"start":84398062,"end":84428083,"audio":true},{"filename":"/resources/sounds/slice1.ogg","crunched":0,"start":84428083,"end":84436580,"audio":true},{"filename":"/resources/sounds/splash_buildup.ogg","crunched":0,"start":84436580,"end":84776139,"audio":true},{"filename":"/resources/sounds/tarot1.ogg","crunched":0,"start":84776139,"end":84785260,"audio":true},{"filename":"/resources/sounds/tarot2.ogg","crunched":0,"start":84785260,"end":84796082,"audio":true},{"filename":"/resources/sounds/timpani.ogg","crunched":0,"start":84796082,"end":84810273,"audio":true},{"filename":"/resources/sounds/voice1.ogg","crunched":0,"start":84810273,"end":84817357,"audio":true},{"filename":"/resources/sounds/voice10.ogg","crunched":0,"start":84817357,"end":84824448,"audio":true},{"filename":"/resources/sounds/voice11.ogg","crunched":0,"start":84824448,"end":84831437,"audio":true},{"filename":"/resources/sounds/voice2.ogg","crunched":0,"start":84831437,"end":84838457,"audio":true},{"filename":"/resources/sounds/voice3.ogg","crunched":0,"start":84838457,"end":84845556,"audio":true},{"filename":"/resources/sounds/voice4.ogg","crunched":0,"start":84845556,"end":84852919,"audio":true},{"filename":"/resources/sounds/voice5.ogg","crunched":0,"start":84852919,"end":84860114,"audio":true},{"filename":"/resources/sounds/voice6.ogg","crunched":0,"start":84860114,"end":84867233,"audio":true},{"filename":"/resources/sounds/voice7.ogg","crunched":0,"start":84867233,"end":84874294,"audio":true},{"filename":"/resources/sounds/voice8.ogg","crunched":0,"start":84874294,"end":84881458,"audio":true},{"filename":"/resources/sounds/voice9.ogg","crunched":0,"start":84881458,"end":84888624,"audio":true},{"filename":"/resources/sounds/whoosh.ogg","crunched":0,"start":84888624,"end":84898536,"audio":true},{"filename":"/resources/sounds/whoosh1.ogg","crunched":0,"start":84898536,"end":84911438,"audio":true},{"filename":"/resources/sounds/whoosh2.ogg","crunched":0,"start":84911438,"end":84924286,"audio":true},{"filename":"/resources/sounds/whoosh_long.ogg","crunched":0,"start":84924286,"end":85038467,"audio":true},{"filename":"/resources/sounds/win.ogg","crunched":0,"start":85038467,"end":85075033,"audio":true},{"filename":"/resources/textures/1x/8BitDeck.png","crunched":0,"start":85075033,"end":85124377,"audio":false},{"filename":"/resources/textures/1x/8BitDeck_opt2.png","crunched":0,"start":85124377,"end":85188492,"audio":false},{"filename":"/resources/textures/1x/BlindChips.png","crunched":0,"start":85188492,"end":85285264,"audio":false},{"filename":"/resources/textures/1x/Enhancers.png","crunched":0,"start":85285264,"end":85362489,"audio":false},{"filename":"/resources/textures/1x/Jokers.png","crunched":0,"start":85362489,"end":85894422,"audio":false},{"filename":"/resources/textures/1x/ShopSignAnimation.png","crunched":0,"start":85894422,"end":85905411,"audio":false},{"filename":"/resources/textures/1x/Tarots.png","crunched":0,"start":85905411,"end":86011346,"audio":false},{"filename":"/resources/textures/1x/Vouchers.png","crunched":0,"start":86011346,"end":86088384,"audio":false},{"filename":"/resources/textures/1x/balatro.png","crunched":0,"start":86088384,"end":86116811,"audio":false},{"filename":"/resources/textures/1x/balatro_alt.png","crunched":0,"start":86116811,"end":86138803,"audio":false},{"filename":"/resources/textures/1x/boosters.png","crunched":0,"start":86138803,"end":86315875,"audio":false},{"filename":"/resources/textures/1x/chips.png","crunched":0,"start":86315875,"end":86324449,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_AC_1.png","crunched":0,"start":86324449,"end":86333167,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_AC_2.png","crunched":0,"start":86333167,"end":86341827,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_AU_1.png","crunched":0,"start":86341827,"end":86347114,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_AU_2.png","crunched":0,"start":86347114,"end":86354689,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_BUG_1.png","crunched":0,"start":86354689,"end":86366256,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_BUG_2.png","crunched":0,"start":86366256,"end":86379391,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_C7_1.png","crunched":0,"start":86379391,"end":86389547,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_C7_2.png","crunched":0,"start":86389547,"end":86399584,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_CL_1.png","crunched":0,"start":86399584,"end":86406374,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_CL_2.png","crunched":0,"start":86406374,"end":86414965,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_CR_1.png","crunched":0,"start":86414965,"end":86423502,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_CR_2.png","crunched":0,"start":86423502,"end":86432828,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_CYP_1.png","crunched":0,"start":86432828,"end":86440414,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_CYP_2.png","crunched":0,"start":86440414,"end":86448069,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_D2_1.png","crunched":0,"start":86448069,"end":86456103,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_D2_2.png","crunched":0,"start":86456103,"end":86465275,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_DBD_1.png","crunched":0,"start":86465275,"end":86474287,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_DBD_2.png","crunched":0,"start":86474287,"end":86483715,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_DS_1.png","crunched":0,"start":86483715,"end":86491828,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_DS_2.png","crunched":0,"start":86491828,"end":86499885,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_DTD_1.png","crunched":0,"start":86499885,"end":86507652,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_DTD_2.png","crunched":0,"start":86507652,"end":86513899,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_EG_1.png","crunched":0,"start":86513899,"end":86518889,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_EG_2.png","crunched":0,"start":86518889,"end":86524320,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_FO_1.png","crunched":0,"start":86524320,"end":86533932,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_FO_2.png","crunched":0,"start":86533932,"end":86543873,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_PC_1.png","crunched":0,"start":86543873,"end":86551889,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_PC_2.png","crunched":0,"start":86551889,"end":86559762,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_R_1.png","crunched":0,"start":86559762,"end":86571925,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_R_2.png","crunched":0,"start":86571925,"end":86585147,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_SK_1.png","crunched":0,"start":86585147,"end":86597424,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_SK_2.png","crunched":0,"start":86597424,"end":86609447,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_STP_1.png","crunched":0,"start":86609447,"end":86618266,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_STP_2.png","crunched":0,"start":86618266,"end":86627065,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_STS_1.png","crunched":0,"start":86627065,"end":86636571,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_STS_2.png","crunched":0,"start":86636571,"end":86647002,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_SV_1.png","crunched":0,"start":86647002,"end":86655196,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_SV_2.png","crunched":0,"start":86655196,"end":86664093,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_TBoI_1.png","crunched":0,"start":86664093,"end":86670112,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_TBoI_2.png","crunched":0,"start":86670112,"end":86676159,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_TW_1.png","crunched":0,"start":86676159,"end":86684075,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_TW_2.png","crunched":0,"start":86684075,"end":86691768,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_VS_1.png","crunched":0,"start":86691768,"end":86697035,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_VS_2.png","crunched":0,"start":86697035,"end":86705175,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_WF_1.png","crunched":0,"start":86705175,"end":86712090,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_WF_2.png","crunched":0,"start":86712090,"end":86719835,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_XR_1.png","crunched":0,"start":86719835,"end":86732347,"audio":false},{"filename":"/resources/textures/1x/collabs/collab_XR_2.png","crunched":0,"start":86732347,"end":86743333,"audio":false},{"filename":"/resources/textures/1x/gamepad_ui.png","crunched":0,"start":86743333,"end":86764610,"audio":false},{"filename":"/resources/textures/1x/icons.png","crunched":0,"start":86764610,"end":86774621,"audio":false},{"filename":"/resources/textures/1x/localthunk-logo.png","crunched":0,"start":86774621,"end":86789441,"audio":false},{"filename":"/resources/textures/1x/playstack-logo.png","crunched":0,"start":86789441,"end":86869843,"audio":false},{"filename":"/resources/textures/1x/stickers.png","crunched":0,"start":86869843,"end":86875112,"audio":false},{"filename":"/resources/textures/1x/tags.png","crunched":0,"start":86875112,"end":86883537,"audio":false},{"filename":"/resources/textures/1x/ui_assets.png","crunched":0,"start":86883537,"end":86885118,"audio":false},{"filename":"/resources/textures/1x/ui_assets_opt2.png","crunched":0,"start":86885118,"end":86886682,"audio":false},{"filename":"/resources/textures/2x/8BitDeck.png","crunched":0,"start":86886682,"end":86956506,"audio":false},{"filename":"/resources/textures/2x/8BitDeck_opt2.png","crunched":0,"start":86956506,"end":87042118,"audio":false},{"filename":"/resources/textures/2x/BlindChips.png","crunched":0,"start":87042118,"end":87206222,"audio":false},{"filename":"/resources/textures/2x/Enhancers.png","crunched":0,"start":87206222,"end":87303657,"audio":false},{"filename":"/resources/textures/2x/Jokers.png","crunched":0,"start":87303657,"end":87979648,"audio":false},{"filename":"/resources/textures/2x/ShopSignAnimation.png","crunched":0,"start":87979648,"end":87995692,"audio":false},{"filename":"/resources/textures/2x/Tarots.png","crunched":0,"start":87995692,"end":88133963,"audio":false},{"filename":"/resources/textures/2x/Vouchers.png","crunched":0,"start":88133963,"end":88236465,"audio":false},{"filename":"/resources/textures/2x/balatro.png","crunched":0,"start":88236465,"end":88274984,"audio":false},{"filename":"/resources/textures/2x/balatro_alt.png","crunched":0,"start":88274984,"end":88304699,"audio":false},{"filename":"/resources/textures/2x/boosters.png","crunched":0,"start":88304699,"end":88531201,"audio":false},{"filename":"/resources/textures/2x/chips.png","crunched":0,"start":88531201,"end":88541920,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_AC_1.png","crunched":0,"start":88541920,"end":88552523,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_AC_2.png","crunched":0,"start":88552523,"end":88563081,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_AU_1.png","crunched":0,"start":88563081,"end":88571538,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_AU_2.png","crunched":0,"start":88571538,"end":88582343,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_BUG_1.png","crunched":0,"start":88582343,"end":88596604,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_BUG_2.png","crunched":0,"start":88596604,"end":88612138,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_C7_1.png","crunched":0,"start":88612138,"end":88624550,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_C7_2.png","crunched":0,"start":88624550,"end":88636983,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_CL_1.png","crunched":0,"start":88636983,"end":88648074,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_CL_2.png","crunched":0,"start":88648074,"end":88658377,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_CR_1.png","crunched":0,"start":88658377,"end":88668864,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_CR_2.png","crunched":0,"start":88668864,"end":88680240,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_CYP_1.png","crunched":0,"start":88680240,"end":88692504,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_CYP_2.png","crunched":0,"start":88692504,"end":88704858,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_D2_1.png","crunched":0,"start":88704858,"end":88716044,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_D2_2.png","crunched":0,"start":88716044,"end":88727271,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_DBD_1.png","crunched":0,"start":88727271,"end":88738105,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_DBD_2.png","crunched":0,"start":88738105,"end":88749507,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_DS_1.png","crunched":0,"start":88749507,"end":88759661,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_DS_2.png","crunched":0,"start":88759661,"end":88769771,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_DTD_1.png","crunched":0,"start":88769771,"end":88779918,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_DTD_2.png","crunched":0,"start":88779918,"end":88787818,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_EG_1.png","crunched":0,"start":88787818,"end":88794074,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_EG_2.png","crunched":0,"start":88794074,"end":88800915,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_FO_1.png","crunched":0,"start":88800915,"end":88812602,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_FO_2.png","crunched":0,"start":88812602,"end":88824649,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_PC_1.png","crunched":0,"start":88824649,"end":88834348,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_PC_2.png","crunched":0,"start":88834348,"end":88843981,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_R_1.png","crunched":0,"start":88843981,"end":88858647,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_R_2.png","crunched":0,"start":88858647,"end":88874593,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_SK_1.png","crunched":0,"start":88874593,"end":88889232,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_SK_2.png","crunched":0,"start":88889232,"end":88903492,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_STP_1.png","crunched":0,"start":88903492,"end":88914176,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_STP_2.png","crunched":0,"start":88914176,"end":88924817,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_STS_1.png","crunched":0,"start":88924817,"end":88936604,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_STS_2.png","crunched":0,"start":88936604,"end":88949463,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_SV_1.png","crunched":0,"start":88949463,"end":88961828,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_SV_2.png","crunched":0,"start":88961828,"end":88975200,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_TBoI_1.png","crunched":0,"start":88975200,"end":88982655,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_TBoI_2.png","crunched":0,"start":88982655,"end":88990134,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_TW_1.png","crunched":0,"start":88990134,"end":89002117,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_TW_2.png","crunched":0,"start":89002117,"end":89013744,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_VS_1.png","crunched":0,"start":89013744,"end":89021649,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_VS_2.png","crunched":0,"start":89021649,"end":89031413,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_WF_1.png","crunched":0,"start":89031413,"end":89043419,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_WF_2.png","crunched":0,"start":89043419,"end":89056976,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_XR_1.png","crunched":0,"start":89056976,"end":89072062,"audio":false},{"filename":"/resources/textures/2x/collabs/collab_XR_2.png","crunched":0,"start":89072062,"end":89085734,"audio":false},{"filename":"/resources/textures/2x/gamepad_ui.png","crunched":0,"start":89085734,"end":89113620,"audio":false},{"filename":"/resources/textures/2x/icons.png","crunched":0,"start":89113620,"end":89128706,"audio":false},{"filename":"/resources/textures/2x/localthunk-logo.png","crunched":0,"start":89128706,"end":89170152,"audio":false},{"filename":"/resources/textures/2x/playstack-logo.png","crunched":0,"start":89170152,"end":89311679,"audio":false},{"filename":"/resources/textures/2x/stickers.png","crunched":0,"start":89311679,"end":89321232,"audio":false},{"filename":"/resources/textures/2x/tags.png","crunched":0,"start":89321232,"end":89332983,"audio":false},{"filename":"/resources/textures/2x/ui_assets.png","crunched":0,"start":89332983,"end":89334960,"audio":false},{"filename":"/resources/textures/2x/ui_assets_opt2.png","crunched":0,"start":89334960,"end":89336936,"audio":false},{"filename":"/tag.lua","crunched":0,"start":89336936,"end":89362075,"audio":false},{"filename":"/version.jkr","crunched":0,"start":89362075,"end":89362109,"audio":false}]});
+
+})();
+</script>
+    <script async type="text/javascript" src="love.js" onload="applicationLoad(this)"></script>
+    <footer>
+      <p>Built with <a href="https://github.com/Davidobot/love.js">love.js</a> <button onclick="goFullScreen();">Go Fullscreen</button><br>Hint: Reload the page if screen is blank</p>
+    </footer>
+  </body>
+</html>
